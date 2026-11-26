@@ -1,0 +1,18 @@
+{
+  "identities": [
+    {
+      "name": "app_admin",
+      "credentials": [
+        {
+          "accessKey": "CHANGE_ME",
+          "secretKey": "CHANGE_ME"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read"]
+    }
+  ]
+}

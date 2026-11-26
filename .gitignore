@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+.env
+*.log
+apps/api/src/generated
+coverage
+!.env.example
+infra/seaweedfs/s3.json

@@ -1,0 +1,43 @@
+{
+  "name": "videoai",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "db:generate": "npm exec -w api -- prisma generate",
+    "db:migrate": "npm exec -w api -- prisma migrate dev",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md}\"",
+    "test": "npm test --workspaces --if-present",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,json,md}": [
+      "prettier --write"
+    ],
+    "api/**/*.{ts,tsx}": [
+      "npm exec -w api -- eslint --fix"
+    ],
+    "web/**/*.{ts,tsx}": [
+      "npm exec -w web -- eslint --fix"
+    ]
+  },
+  "keywords": [],
+  "author": "Nikita Morkovkin",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "workspaces": [
+    "worker",
+    "templates",
+    "shared",
+    "api",
+    "web"
+  ],
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.2",
+    "prettier": "^3.10.1"
+  }
+}

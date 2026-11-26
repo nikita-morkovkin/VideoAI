@@ -1,0 +1,15 @@
+:8080 {
+	handle_path /storage/* {
+		reverse_proxy s3:9000
+	}
+
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:host.docker.internal:3001} {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy {$WEB_UPSTREAM:host.docker.internal:3000}
+	}
+}
