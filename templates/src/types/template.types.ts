@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { AnyZodObject, ZodType } from 'zod';
+import type { AnyZodObject, ZodType, ZodTypeDef } from 'zod';
 
 export interface TemplateMetadata {
   id: string;
@@ -17,14 +17,14 @@ export interface TemplateMetadata {
 export interface TemplateDefinition<
   TProps extends Record<string, unknown> = Record<string, unknown>,
 > extends TemplateMetadata {
-  schema: ZodType<TProps>;
+  schema: ZodType<TProps, ZodTypeDef, unknown>;
   objectSchema: AnyZodObject;
   defaultProps: TProps;
   component: ComponentType<TProps>;
 }
 
 export interface RegisteredTemplate extends TemplateMetadata {
-  schema: ZodType<Record<string, unknown>>;
+  schema: ZodType<Record<string, unknown>, ZodTypeDef, unknown>;
   objectSchema: AnyZodObject;
   defaultProps: Record<string, unknown>;
   component: ComponentType<Record<string, unknown>>;
@@ -44,4 +44,5 @@ export interface TemplateValidationFailure {
 }
 
 export type TemplateValidationResult<TProps = Record<string, unknown>> =
-  TemplateValidationSuccess<TProps> | TemplateValidationFailure;
+  | TemplateValidationSuccess<TProps>
+  | TemplateValidationFailure;

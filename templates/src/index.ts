@@ -1,3 +1,6 @@
+import './register-templates';
+
+export * from './components/BackgroundAudio';
 export * from './constants/field-input.constant';
 export * from './constants/field-meta-prefix.constant';
 export * from './constants/vertical-safe-zone.constant';
