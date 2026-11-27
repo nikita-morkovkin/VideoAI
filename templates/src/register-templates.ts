@@ -1,6 +1,6 @@
-import { newsFlashTemplate } from './compositions/news-flash/news-flash.template';
-import { promoSpotlightTemplate } from './compositions/promo-spotlight/promo-spotlight.template';
-import { quoteCardTemplate } from './compositions/quote-card/quote-card.template';
+import { coursePromoTemplate } from './compositions/course-promo/course-promo.template';
+import { liveAnnouncementTemplate } from './compositions/live-announcement/live-announcement.template';
+import { studentCaseTemplate } from './compositions/student-case/student-case.template';
 import { templateRegistry } from './registry/template-registry';
 import type { TemplateDefinition } from './types/template.types';
 
@@ -12,6 +12,6 @@ const registerIfMissing = <TProps extends Record<string, unknown>>(
   }
 };
 
-registerIfMissing(promoSpotlightTemplate);
-registerIfMissing(quoteCardTemplate);
-registerIfMissing(newsFlashTemplate);
+registerIfMissing(liveAnnouncementTemplate);
+registerIfMissing(coursePromoTemplate);
+registerIfMissing(studentCaseTemplate);

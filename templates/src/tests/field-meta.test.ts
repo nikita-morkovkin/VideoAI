@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
-  calculateAdaptiveFontSize,
-  clampText,
+  FIELD_INPUT_TYPE,
   extractTemplateFields,
-  FIELD_INPUT,
   parseFieldMeta,
   templateRegistry,
   withFieldMeta,
@@ -14,7 +12,7 @@ describe('field metadata extraction', () => {
   it('encodes and parses field metadata via withFieldMeta', () => {
     const schema = withFieldMeta(z.string(), {
       label: 'Заголовок',
-      inputType: FIELD_INPUT.TEXT,
+      inputType: FIELD_INPUT_TYPE.TEXT,
       maxLength: 50,
     });
 
@@ -22,7 +20,7 @@ describe('field metadata extraction', () => {
 
     expect(parsed).toEqual({
       label: 'Заголовок',
-      inputType: FIELD_INPUT.TEXT,
+      inputType: FIELD_INPUT_TYPE.TEXT,
       maxLength: 50,
     });
   });
@@ -34,9 +32,12 @@ describe('field metadata extraction', () => {
   });
 
   it('extracts valid UI metadata for all fields of all registered templates', () => {
-    const allowedTypes = new Set<string>(Object.values(FIELD_INPUT));
+    const allowedTypes = new Set<string>(Object.values(FIELD_INPUT_TYPE));
+    const templates = templateRegistry.getAll();
 
-    for (const template of templateRegistry.getAll()) {
+    expect(templates.length).toBeGreaterThan(0);
+
+    for (const template of templates) {
       const fields = extractTemplateFields(template.objectSchema);
 
       expect(fields.length).toBeGreaterThan(0);
@@ -47,25 +48,5 @@ describe('field metadata extraction', () => {
         expect(allowedTypes.has(field.meta.inputType)).toBe(true);
       }
     }
-  });
-});
-
-describe('text-fit utilities', () => {
-  it('clamps text exceeding maxLength with ellipsis', () => {
-    expect(clampText('Короткий текст', 50)).toBe('Короткий текст');
-    expect(clampText('Очень длинный заголовок для видео', 14)).toBe('Очень длинный...');
-  });
-
-  it('scales font size proportionally between thresholdChars and maxChars', () => {
-    const baseOptions = {
-      baseFontSize: 80,
-      minFontSize: 40,
-      thresholdChars: 20,
-      maxChars: 60,
-    };
-
-    expect(calculateAdaptiveFontSize({ ...baseOptions, text: 'a'.repeat(10) })).toBe(80);
-    expect(calculateAdaptiveFontSize({ ...baseOptions, text: 'a'.repeat(40) })).toBe(60);
-    expect(calculateAdaptiveFontSize({ ...baseOptions, text: 'a'.repeat(100) })).toBe(40);
   });
 });

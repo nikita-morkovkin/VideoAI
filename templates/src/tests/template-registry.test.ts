@@ -3,10 +3,12 @@ import { z } from 'zod';
 import { TemplateRegistry, templateRegistry } from '..';
 
 describe('templateRegistry', () => {
-  it('registers all three base templates automatically', () => {
+  it('registers all three school templates automatically', () => {
     const ids = templateRegistry.getAll().map((template) => template.id);
 
-    expect(ids).toEqual(expect.arrayContaining(['promo-spotlight', 'quote-card', 'news-flash']));
+    expect(ids).toEqual(
+      expect.arrayContaining(['live-announcement', 'course-promo', 'student-case']),
+    );
     expect(ids).toHaveLength(3);
   });
 
@@ -19,7 +21,7 @@ describe('templateRegistry', () => {
       expect(meta.width).toBe(1080);
       expect(meta.height).toBe(1920);
       expect(meta.fps).toBe(30);
-      expect(meta.durationInFrames).toBeGreaterThan(0);
+      expect(meta.durationInFrames).toBe(450);
       expect('component' in meta).toBe(false);
     }
   });
@@ -65,12 +67,53 @@ describe('templateRegistry', () => {
     }
   });
 
-  it('rejects invalid promo-spotlight props with field paths', () => {
-    const result = templateRegistry.validateProps('promo-spotlight', {
-      badge: '',
-      headline: 'Заголовок',
-      subheadline: 'Описание',
-      ctaText: 'Кнопка',
+  it('recalculates duration when a scene is disabled', () => {
+    const template = templateRegistry.getOrThrow('live-announcement');
+    const scenes = template.defaultProps.scenes as Array<{
+      id: string;
+      label: string;
+      enabled: boolean;
+      durationInFrames: number;
+    }>;
+
+    const updatedProps = {
+      ...template.defaultProps,
+      scenes: scenes.map((scene, index) => (index === 1 ? { ...scene, enabled: false } : scene)),
+    };
+
+    const resolvedDuration = templateRegistry.resolveDurationInFrames(
+      'live-announcement',
+      updatedProps,
+    );
+
+    expect(resolvedDuration).toBe(330);
+  });
+
+  it('rejects props when all scenes are disabled', () => {
+    const template = templateRegistry.getOrThrow('course-promo');
+    const scenes = template.defaultProps.scenes as Array<{
+      id: string;
+      label: string;
+      enabled: boolean;
+      durationInFrames: number;
+    }>;
+
+    const result = templateRegistry.validateProps('course-promo', {
+      ...template.defaultProps,
+      scenes: scenes.map((scene) => ({ ...scene, enabled: false })),
+    });
+
+    expect(result.success).toBe(false);
+
+    if (!result.success) {
+      expect(result.errors.some((error) => error.path === 'scenes')).toBe(true);
+    }
+  });
+
+  it('rejects invalid color and audioVolume values', () => {
+    const template = templateRegistry.getOrThrow('student-case');
+    const result = templateRegistry.validateProps('student-case', {
+      ...template.defaultProps,
       accentColor: 'not-a-hex',
       audioVolume: 2,
     });
@@ -80,23 +123,8 @@ describe('templateRegistry', () => {
     if (!result.success) {
       const paths = result.errors.map((error) => error.path);
 
-      expect(paths).toContain('badge');
       expect(paths).toContain('accentColor');
       expect(paths).toContain('audioVolume');
-    }
-  });
-
-  it('rejects invalid theme value in quote-card', () => {
-    const result = templateRegistry.validateProps('quote-card', {
-      quote: 'Тестовая цитата',
-      authorName: 'Иван',
-      theme: 'neon-pink',
-    });
-
-    expect(result.success).toBe(false);
-
-    if (!result.success) {
-      expect(result.errors.some((error) => error.path === 'theme')).toBe(true);
     }
   });
 
