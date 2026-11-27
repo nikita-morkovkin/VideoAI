@@ -1,0 +1,20 @@
+export const RENDER_STATUS = {
+  QUEUED: 'QUEUED',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type RenderStatus = (typeof RENDER_STATUS)[keyof typeof RENDER_STATUS];
+
+export const ACTIVE_RENDER_STATUSES: readonly RenderStatus[] = [
+  RENDER_STATUS.QUEUED,
+  RENDER_STATUS.PROCESSING,
+];
+
+export const TERMINAL_RENDER_STATUSES: readonly RenderStatus[] = [
+  RENDER_STATUS.COMPLETED,
+  RENDER_STATUS.FAILED,
+  RENDER_STATUS.CANCELLED,
+];
