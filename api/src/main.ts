@@ -1,11 +1,19 @@
-import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './core/app/app.module';
 
-async function bootstrap() {
+import { Logger } from '@nestjs/common';
+import { AppModule } from './core/app/app.module';
+import { AppConfigService } from './core/config/app-config.service';
+
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
-  await app.listen(process.env.PORT ?? 3000);
+  app.setGlobalPrefix('api');
+  app.enableShutdownHooks();
+
+  const appConfigService = app.get(AppConfigService);
+  const port = appConfigService.get('API_PORT');
+
+  await app.listen(port);
 }
 
 bootstrap().catch((error) => {

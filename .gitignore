@@ -7,5 +7,4 @@ coverage
 !.env.example
 infra/seaweedfs/s3.json
 api/generated
-shared/tsconfig.tsbuildinfo
-templates/tsconfig.tsbuildinfo
+*.tsbuildinfo
