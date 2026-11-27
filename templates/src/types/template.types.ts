@@ -21,6 +21,7 @@ export interface TemplateDefinition<
   objectSchema: AnyZodObject;
   defaultProps: TProps;
   component: ComponentType<TProps>;
+  calculateDurationInFrames?: (props: TProps) => number;
 }
 
 export interface RegisteredTemplate extends TemplateMetadata {
@@ -28,6 +29,7 @@ export interface RegisteredTemplate extends TemplateMetadata {
   objectSchema: AnyZodObject;
   defaultProps: Record<string, unknown>;
   component: ComponentType<Record<string, unknown>>;
+  calculateDurationInFrames: (props: Record<string, unknown>) => number;
 }
 
 export interface TemplateValidationSuccess<TProps = Record<string, unknown>> {

@@ -18,6 +18,9 @@ export const RemotionRoot = () => {
           width={template.width}
           height={template.height}
           defaultProps={template.defaultProps}
+          calculateMetadata={({ props }) => ({
+            durationInFrames: template.calculateDurationInFrames(props),
+          })}
         />
       ))}
     </>

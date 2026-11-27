@@ -1,6 +1,6 @@
-import { FIELD_INPUT } from '../constants/field-input.constant';
+import { FieldInputType } from '../constants/field-input.constant';
 
-export type FieldInputType = (typeof FIELD_INPUT)[keyof typeof FIELD_INPUT];
+export type ImageAspectHint = 'portrait' | 'landscape' | 'square';
 
 export interface FieldSelectOption {
   label: string;
@@ -18,6 +18,8 @@ export interface FieldMeta {
   max?: number;
   step?: number;
   options?: readonly FieldSelectOption[];
+  expectedAspectRatio?: ImageAspectHint;
+  minActiveScenes?: number;
   required?: boolean;
 }
 

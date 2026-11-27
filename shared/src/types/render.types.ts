@@ -11,6 +11,8 @@ export interface RenderJobDto {
   templateVersion: string;
   status: RenderStatus;
   progress: number;
+  queuePosition: number | null;
+  estimatedWaitMs: number | null;
   inputProps: Record<string, unknown>;
   outputUrl: string | null;
   outputSizeBytes: number | null;
@@ -39,6 +41,8 @@ export interface RenderProgressEvent {
   userId: string;
   status: RenderStatus;
   progress: number;
+  queuePosition?: number | null;
+  estimatedWaitMs?: number | null;
   outputUrl?: string | null;
   errorCode?: string | null;
   errorMessage?: string | null;

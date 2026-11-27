@@ -22,6 +22,22 @@ export class TemplateRegistry {
       return createElement(definition.component, parsedProps);
     };
 
+    const calculateDurationInFrames = (rawProps: Record<string, unknown>): number => {
+      if (!definition.calculateDurationInFrames) {
+        return definition.durationInFrames;
+      }
+
+      const parsed = definition.schema.safeParse(rawProps);
+
+      if (!parsed.success) {
+        return definition.durationInFrames;
+      }
+
+      const computed = definition.calculateDurationInFrames(parsed.data);
+
+      return computed > 0 ? computed : definition.durationInFrames;
+    };
+
     this.templates.set(definition.id, {
       id: definition.id,
       version: definition.version,
@@ -37,6 +53,7 @@ export class TemplateRegistry {
       objectSchema: definition.objectSchema,
       defaultProps: definition.defaultProps,
       component: SafeComponent,
+      calculateDurationInFrames,
     });
 
     return this;
@@ -90,6 +107,12 @@ export class TemplateRegistry {
         accentColor,
       }),
     );
+  }
+
+  public resolveDurationInFrames(templateId: string, rawProps: Record<string, unknown>): number {
+    const template = this.getOrThrow(templateId);
+
+    return template.calculateDurationInFrames(rawProps);
   }
 
   public validateProps(templateId: string, rawProps: unknown): TemplateValidationResult {

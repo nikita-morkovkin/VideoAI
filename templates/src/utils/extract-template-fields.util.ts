@@ -1,5 +1,5 @@
 import { AnyZodObject, ZodTypeAny } from 'zod';
-import { FIELD_INPUT } from '../constants/field-input.constant';
+import { FIELD_INPUT_TYPE } from '../constants/field-input.constant';
 import { ExtractedFieldSchema, FieldMeta } from '../types/field-meta.types';
 import { parseFieldMeta } from './parse-field-meta.util';
 
@@ -12,7 +12,7 @@ export const extractTemplateFields = (objectSchema: AnyZodObject): ExtractedFiel
 
     const meta: FieldMeta = parsedMeta ?? {
       label: name,
-      inputType: FIELD_INPUT.TEXT,
+      inputType: FIELD_INPUT_TYPE.TEXT,
       required: !isOptional,
     };
 
