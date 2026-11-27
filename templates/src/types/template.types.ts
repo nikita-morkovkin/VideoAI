@@ -44,5 +44,4 @@ export interface TemplateValidationFailure {
 }
 
 export type TemplateValidationResult<TProps = Record<string, unknown>> =
-  | TemplateValidationSuccess<TProps>
-  | TemplateValidationFailure;
+  TemplateValidationSuccess<TProps> | TemplateValidationFailure;

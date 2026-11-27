@@ -6,9 +6,7 @@ describe('templateRegistry', () => {
   it('registers all three base templates automatically', () => {
     const ids = templateRegistry.getAll().map((template) => template.id);
 
-    expect(ids).toEqual(
-      expect.arrayContaining(['promo-spotlight', 'quote-card', 'news-flash']),
-    );
+    expect(ids).toEqual(expect.arrayContaining(['promo-spotlight', 'quote-card', 'news-flash']));
     expect(ids).toHaveLength(3);
   });
 
@@ -61,10 +59,7 @@ describe('templateRegistry', () => {
 
   it('validates defaultProps for every registered template', () => {
     for (const template of templateRegistry.getAll()) {
-      const result = templateRegistry.validateProps(
-        template.id,
-        template.defaultProps,
-      );
+      const result = templateRegistry.validateProps(template.id, template.defaultProps);
 
       expect(result.success).toBe(true);
     }
