@@ -1,8 +1,95 @@
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum MediaType {
+  IMAGE
+  AUDIO
+  VIDEO
+}
+
+enum RenderStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model User {
+  id           String       @id @default(uuid())
+
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  name         String?
+
+  mediaAssets  MediaAsset[]
+  renderJobs   RenderJob[]
+
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model MediaAsset {
+  id           String    @id @default(uuid())
+
+  type         MediaType
+  originalName String    @map("original_name")
+  storageKey   String    @unique @map("storage_key")
+  mimeType     String    @map("mime_type")
+  sizeBytes    Int       @map("size_bytes")
+  width        Int?
+  height       Int?
+  durationMs   Int?      @map("duration_ms")
+  sha256       String
+
+  userId       String    @map("user_id")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+
+  @@index([userId, createdAt])
+  @@index([userId, sha256])
+  @@map("media_assets")
+}
+
+model RenderJob {
+  id               String       @id @default(uuid())
+
+  templateId       String       @map("template_id")
+  templateVersion  String       @map("template_version")
+  status           RenderStatus @default(QUEUED)
+  progress         Int          @default(0)
+  inputProps       Json         @map("input_props")
+  idempotencyKey   String       @map("idempotency_key")
+  outputStorageKey String?      @map("output_storage_key")
+  outputSizeBytes  Int?         @map("output_size_bytes")
+  durationMs       Int?         @map("duration_ms")
+  renderTimeMs     Int?         @map("render_time_ms")
+  attempts         Int          @default(0)
+  errorCode        String?      @map("error_code")
+  errorMessage     String?      @map("error_message")
+
+  userId           String       @map("user_id")
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  startedAt        DateTime?    @map("started_at")
+  completedAt      DateTime?    @map("completed_at")
+  cancelledAt      DateTime?    @map("cancelled_at")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  @@index([userId, createdAt])
+  @@index([userId, idempotencyKey])
+  @@index([status])
+  @@map("render_jobs")
 }
