@@ -3,8 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import type { AuthenticatedRequest } from '../types/authenticated-request.type';
 import type { JwtPayload } from '../types/jwt-payload.type';
-import { extractBearerToken } from '../utils/extract-bearer-token.util';
-import { toAuthUser } from '../utils/to-auth-user.util';
+import { extractBearerToken, toAuthUser } from '../utils';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

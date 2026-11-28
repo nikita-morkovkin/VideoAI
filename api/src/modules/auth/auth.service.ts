@@ -1,13 +1,13 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import type { AuthResponseDto } from '@videoai/shared';
 import { compare, hash } from 'bcryptjs';
 import { PrismaService } from '../../core/prisma/prisma.service';
-import type { AuthResponseDto } from '@videoai/shared';
+import { BCRYPT_ROUNDS } from './constants/bcrypt-rounds.constant';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import type { JwtPayload } from './types/jwt-payload.type';
-import { BCRYPT_ROUNDS } from './constants/bcrypt-rounds.constant';
-import { toAuthUser } from './utils/to-auth-user.util';
+import { toAuthUser } from './utils';
 
 @Injectable()
 export class AuthService {

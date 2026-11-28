@@ -1,0 +1,1 @@
+export const MIN_ESTIMATED_WAIT_MS = 1000;

@@ -1,10 +1,12 @@
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+
 import { AppConfigService } from '../../core/config/app-config.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { parseJwtTtl } from './utils/parse-jwt-ttl.util';
+import { SseJwtAuthGuard } from './guards/sse-jwt-auth.guard';
+import { parseJwtTtl } from './utils';
 
 @Global()
 @Module({
@@ -13,6 +15,7 @@ import { parseJwtTtl } from './utils/parse-jwt-ttl.util';
       inject: [AppConfigService],
       useFactory: (appConfigService: AppConfigService) => {
         const secret = appConfigService.get('JWT_SECRET');
+
         const expiresIn = parseJwtTtl(appConfigService.get('JWT_EXPIRES_IN'));
 
         return {
@@ -23,7 +26,7 @@ import { parseJwtTtl } from './utils/parse-jwt-ttl.util';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard],
-  exports: [AuthService, JwtAuthGuard, JwtModule],
+  providers: [AuthService, JwtAuthGuard, SseJwtAuthGuard],
+  exports: [AuthService, JwtAuthGuard, SseJwtAuthGuard, JwtModule],
 })
 export class AuthModule {}
