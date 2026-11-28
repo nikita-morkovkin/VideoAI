@@ -8,7 +8,7 @@ import { validateEnv } from './utils/validate-env.util';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env', '../.env'],
+      envFilePath: ['../.env'],
       validate: validateEnv,
     }),
   ],
