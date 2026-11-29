@@ -1,8 +1,5 @@
-'use client';
-
 import { authFormSchema } from '@/schemas/auth.schema';
-import type { AuthMode } from '@/types/auth-mode.types';
-import type { AuthFormValues } from '@/types/auth.types';
+import type { AuthFormValues, AuthMode } from '@/types/auth.types';
 import { getApiErrorMessage } from '@/utils/api-error.util';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, type SyntheticEvent } from 'react';

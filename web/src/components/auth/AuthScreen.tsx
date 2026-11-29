@@ -1,33 +1,38 @@
 'use client';
 
+import { Alert, AlertDescription } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Label } from '@/components/ui/Label';
 import { useAuthForm } from '@/hooks/useAuthForm.hook';
 import { Film, Loader2 } from 'lucide-react';
-import { Alert, AlertDescription } from '../ui/Alert';
-import { Button } from '../ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
-import { Input } from '../ui/Input';
-import { Label } from '../ui/Label';
 
 const AuthScreen = () => {
   const { mode, serverError, isSubmitting, register, errors, handleModeChange, handleFormSubmit } =
     useAuthForm();
 
   const isLoginMode = mode === 'login';
-  const titleText = isLoginMode ? 'Вход в VideoAI' : 'Создание аккаунта';
+  const titleText = isLoginMode ? 'Вход в аккаунт' : 'Создание аккаунта';
   const descriptionText = isLoginMode
     ? 'Войдите, чтобы собирать фирменные вертикальные ролики'
     : 'Зарегистрируйтесь для доступа к библиотеке шаблонов и рендеру';
   const submitLabel = isLoginMode ? 'Войти' : 'Зарегистрироваться';
-  const loginTabVariant = isLoginMode ? 'default' : 'ghost';
-  const registerTabVariant = isLoginMode ? 'ghost' : 'default';
   const passwordAutoComplete = isLoginMode ? 'current-password' : 'new-password';
+  const switchPromptText = isLoginMode ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
+  const switchActionText = isLoginMode ? 'Создай' : 'Войти';
 
-  const handleSelectLogin = (): void => {
-    handleModeChange('login');
-  };
+  const handleToggleMode = (): void => {
+    const nextMode = isLoginMode ? 'register' : 'login';
 
-  const handleSelectRegister = (): void => {
-    handleModeChange('register');
+    handleModeChange(nextMode);
   };
 
   return (
@@ -44,24 +49,9 @@ const AuthScreen = () => {
         </div>
 
         <Card className="border-border bg-card">
-          <CardHeader className="space-y-4">
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-background p-1">
-              <Button type="button" size="sm" variant={loginTabVariant} onClick={handleSelectLogin}>
-                Вход
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={registerTabVariant}
-                onClick={handleSelectRegister}
-              >
-                Регистрация
-              </Button>
-            </div>
-            <div className="space-y-1">
-              <CardTitle className="text-lg">{titleText}</CardTitle>
-              <CardDescription>{descriptionText}</CardDescription>
-            </div>
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-xl">{titleText}</CardTitle>
+            <CardDescription>{descriptionText}</CardDescription>
           </CardHeader>
 
           <CardContent>
@@ -122,6 +112,19 @@ const AuthScreen = () => {
               </Button>
             </form>
           </CardContent>
+
+          <CardFooter className="justify-center border-t border-border/60 pt-4">
+            <p className="text-sm text-muted-foreground">
+              {switchPromptText}{' '}
+              <button
+                type="button"
+                onClick={handleToggleMode}
+                className="font-medium text-foreground underline underline-offset-4 transition-opacity hover:opacity-80"
+              >
+                {switchActionText}
+              </button>
+            </p>
+          </CardFooter>
         </Card>
       </div>
     </div>
