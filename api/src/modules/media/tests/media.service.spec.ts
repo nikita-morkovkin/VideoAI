@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { MEDIA_TYPE } from '@videoai/shared';
 import sharp from 'sharp';
 import { Readable } from 'stream';
-import type { MediaAsset } from '../../../../generated/prisma/client';
+import type { MediaAsset } from '@videoai/database';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { StorageProvider } from '../../storage/storage.provider';
 import type { StorageUploadParams } from '../../storage/types/storage-upload-params.type';

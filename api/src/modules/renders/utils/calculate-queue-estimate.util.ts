@@ -1,5 +1,5 @@
+import type { RenderJob } from '@videoai/database';
 import { RENDER_STATUS } from '@videoai/shared';
-import type { RenderJob } from '../../../../generated/prisma/client';
 import { MIN_ESTIMATED_WAIT_MS } from '../constants';
 import type { QueueMetricsSnapshot } from '../types/queue-metrics-snapshot.type';
 import type { RenderQueueEstimate } from '../types/render-queue-estimate.type';

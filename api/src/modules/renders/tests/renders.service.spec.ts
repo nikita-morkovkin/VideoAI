@@ -8,7 +8,7 @@ import { Test } from '@nestjs/testing';
 import type { RenderCancelSignal, RenderProgressEvent, RenderQueuePayload } from '@videoai/shared';
 import { RENDER_STATUS } from '@videoai/shared';
 import { templateRegistry } from '@videoai/templates';
-import type { RenderJob } from '../../../../generated/prisma/client';
+import type { RenderJob } from '@videoai/database';
 import { AppConfigService } from '../../../core/config/app-config.service';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { StorageProvider } from '../../storage/storage.provider';

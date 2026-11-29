@@ -3,7 +3,7 @@ import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-hos
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import type { AuthUserDto } from '@videoai/shared';
-import type { User } from '../../../../generated/prisma/client';
+import type { User } from '@videoai/database';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 

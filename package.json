@@ -5,13 +5,23 @@
   "scripts": {
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
-    "db:generate": "npm exec -w api -- prisma generate",
-    "db:migrate": "npm exec -w api -- prisma migrate dev",
+    "db:generate": "npm run db:generate -w @videoai/database",
+    "db:build": "npm run build -w @videoai/database",
+    "db:push": "npm run db:push -w @videoai/database",
+    "db:migrate": "npm run db:migrate -w @videoai/database",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md}\"",
     "test": "npm test --workspaces --if-present",
     "prepare": "husky"
   },
+  "workspaces": [
+    "database",
+    "worker",
+    "templates",
+    "shared",
+    "api",
+    "web"
+  ],
   "lint-staged": {
     "*.{ts,tsx,js,mjs,json,md}": [
       "prettier --write"
@@ -28,13 +38,6 @@
   "license": "ISC",
   "type": "commonjs",
   "private": true,
-  "workspaces": [
-    "worker",
-    "templates",
-    "shared",
-    "api",
-    "web"
-  ],
   "devDependencies": {
     "husky": "^9.1.7",
     "lint-staged": "^17.6.2",

@@ -6,5 +6,8 @@ dist
 coverage
 !.env.example
 infra/seaweedfs/s3.json
-api/generated
 *.tsbuildinfo
+database/src/generated/
+database/dist/
+tmp
+scripts

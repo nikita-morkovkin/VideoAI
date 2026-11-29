@@ -1,5 +1,5 @@
+import type { RenderJob } from '@videoai/database';
 import type { RenderJobDto } from '@videoai/shared';
-import type { RenderJob } from '../../../../generated/prisma/client';
 import type { RenderQueueEstimate } from '../types/render-queue-estimate.type';
 import { isPlainRecord } from './is-plain-record.util';
 

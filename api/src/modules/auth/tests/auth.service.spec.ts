@@ -2,7 +2,7 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { hash } from 'bcryptjs';
-import type { User } from '../../../../generated/prisma/client';
+import type { User } from '@videoai/database';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { AuthService } from '../auth.service';
 

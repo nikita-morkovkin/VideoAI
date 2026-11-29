@@ -5,6 +5,7 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY api/package.json ./api/
+COPY database/package.json ./database/
 COPY web/package.json ./web/
 COPY worker/package.json ./worker/
 COPY templates/package.json ./templates/
@@ -18,10 +19,13 @@ WORKDIR /app
 
 COPY tsconfig.base.json ./
 COPY shared ./shared
+COPY database ./database
 COPY templates ./templates
 COPY api ./api
 
-RUN npm exec -w api -- prisma generate \
+RUN npm run build -w @videoai/shared --if-present \
+    && npm run build -w @videoai/database \
+    && npm run build -w @videoai/templates --if-present \
     && npm run build -w api \
     && npm prune --omit=dev
 
@@ -34,11 +38,10 @@ ENV PORT=3001
 COPY --from=builder --chown=node:node --chmod=555 /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node --chmod=555 /app/package.json ./package.json
 COPY --from=builder --chown=node:node --chmod=555 /app/shared ./shared
+COPY --from=builder --chown=node:node --chmod=555 /app/database ./database
 COPY --from=builder --chown=node:node --chmod=555 /app/templates ./templates
 COPY --from=builder --chown=node:node --chmod=555 /app/api/package.json ./api/package.json
 COPY --from=builder --chown=node:node --chmod=555 /app/api/dist ./api/dist
-COPY --from=builder --chown=node:node --chmod=555 /app/api/prisma ./api/prisma
-COPY --from=builder --chown=node:node --chmod=555 /app/api/prisma.config.ts ./api/prisma.config.ts
 
 USER node
 EXPOSE 3001

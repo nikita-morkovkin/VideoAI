@@ -1,5 +1,5 @@
+import type { User } from '@videoai/database';
 import type { AuthUserDto } from '@videoai/shared';
-import type { User } from '../../../../generated/prisma/client';
 
 export function toAuthUser(user: User): AuthUserDto {
   return {

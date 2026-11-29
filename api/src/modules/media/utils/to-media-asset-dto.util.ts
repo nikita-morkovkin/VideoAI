@@ -1,5 +1,5 @@
+import type { MediaAsset } from '@videoai/database';
 import type { MediaAssetDto } from '@videoai/shared';
-import type { MediaAsset } from '../../../../generated/prisma/client';
 
 export function toMediaAssetDto(asset: MediaAsset, publicUrl: string): MediaAssetDto {
   return {
