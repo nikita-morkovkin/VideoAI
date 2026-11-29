@@ -1,8 +1,10 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  transpilePackages: ['@videoai/shared', '@videoai/templates'],
+  images: {
+    unoptimized: true,
+  },
   turbopack: {
     rules: {
       '*.css': {
