@@ -7,15 +7,20 @@ describe('templateRegistry', () => {
     const ids = templateRegistry.getAll().map((template) => template.id);
 
     expect(ids).toEqual(
-      expect.arrayContaining(['live-announcement', 'course-promo', 'student-case']),
+      expect.arrayContaining([
+        'live-announcement',
+        'course-promo',
+        'student-case',
+        'special-offer',
+      ]),
     );
-    expect(ids).toHaveLength(3);
+    expect(ids).toHaveLength(4);
   });
 
   it('returns metadata list without component references', () => {
     const metadataList = templateRegistry.getMetadataList();
 
-    expect(metadataList).toHaveLength(3);
+    expect(metadataList).toHaveLength(4);
 
     for (const meta of metadataList) {
       expect(meta.width).toBe(1080);
