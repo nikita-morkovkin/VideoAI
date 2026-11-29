@@ -81,6 +81,7 @@ services:
       context: .
       dockerfile: infra/docker/worker.Dockerfile
     restart: unless-stopped
+    shm_size: '1gb'
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
@@ -92,12 +93,16 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
       S3_BUCKET: ${S3_BUCKET:?S3_BUCKET is required}
       S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:?S3_PUBLIC_BASE_URL is required}
+      MEDIA_INTERNAL_BASE_URL: http://proxy:8080/storage
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY}
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
       s3:
+        condition: service_healthy
+      api:
         condition: service_healthy
 
   web:
@@ -113,7 +118,8 @@ services:
     ports:
       - '3000:3000'
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
   proxy:
     image: caddy:2.9.1-alpine

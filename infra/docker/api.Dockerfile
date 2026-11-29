@@ -24,7 +24,7 @@ COPY templates ./templates
 COPY api ./api
 
 RUN npm run build -w @videoai/shared --if-present \
-    && npm run build -w @videoai/database \
+    && DATABASE_URL="postgresql://build:build@localhost:5432/build" npm run build -w @videoai/database \
     && npm run build -w @videoai/templates --if-present \
     && npm run build -w api \
     && npm prune --omit=dev

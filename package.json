@@ -12,7 +12,10 @@
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md}\"",
     "test": "npm test --workspaces --if-present",
-    "prepare": "husky"
+    "prepare": "husky",
+    "app:up": "docker compose -f docker-compose.yaml -f docker-compose.app.yaml --profile app up -d --build",
+    "app:down": "docker compose -f docker-compose.yaml -f docker-compose.app.yaml --profile app down",
+    "app:logs": "docker compose -f docker-compose.yaml -f docker-compose.app.yaml --profile app logs -f api worker web proxy"
   },
   "workspaces": [
     "database",

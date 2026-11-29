@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'VideoAI — Конструктор вертикальных роликов',
+  title: 'VideoAI - Конструктор вертикальных роликов',
   description: 'Внутренний сервис сборки фирменных вертикальных видеороликов на Remotion',
 };
 
