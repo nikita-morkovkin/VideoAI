@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -34,6 +35,12 @@ export class RendersController {
     return this.rendersService.listByUser(user.id);
   }
 
+  @Delete('history')
+  @HttpCode(HttpStatus.OK)
+  public async clearHistory(@CurrentUser() user: AuthUserDto): Promise<{ deletedCount: number }> {
+    return this.rendersService.clearHistory(user.id);
+  }
+
   @Get(':id')
   public async getById(
     @CurrentUser() user: AuthUserDto,
@@ -49,5 +56,11 @@ export class RendersController {
     @Param('id') id: string,
   ): Promise<RenderJobDto> {
     return this.rendersService.cancel(user.id, id);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  public async remove(@CurrentUser() user: AuthUserDto, @Param('id') id: string): Promise<void> {
+    await this.rendersService.remove(user.id, id);
   }
 }

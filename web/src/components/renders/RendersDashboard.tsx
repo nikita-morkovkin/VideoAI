@@ -11,13 +11,16 @@ import {
   TERMINAL_RENDER_STATUSES,
   type RenderJobDto,
 } from '@videoai/shared';
-import { Layers, Loader2, Radio, RefreshCw } from 'lucide-react';
+import { Layers, Loader2, Radio, RefreshCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import ClearHistoryDialog from './ClearHistoryDialog';
 import RenderJobCard from './RenderJobCard';
 import VideoPreviewDialog from './VideoPreviewDialog';
 
 const RendersDashboard = () => {
+  const [previewJob, setPreviewJob] = useState<RenderJobDto | null>(null);
+  const [isClearDialogOpen, setIsClearDialogOpen] = useState<boolean>(false);
   const {
     jobs,
     isLoading,
@@ -25,11 +28,13 @@ const RendersDashboard = () => {
     isSseConnected,
     error,
     cancellingIds,
+    deletingIds,
+    isClearingHistory,
     refreshJobs,
     cancelJob,
+    deleteJob,
+    clearHistory,
   } = useRendersQueue();
-
-  const [previewJob, setPreviewJob] = useState<RenderJobDto | null>(null);
 
   const activeJobs = useMemo(
     () => jobs.filter((job) => ACTIVE_RENDER_STATUSES.includes(job.status)),
@@ -45,20 +50,25 @@ const RendersDashboard = () => {
   const sseLabel = isSseConnected ? 'Live SSE' : 'Переподключение...';
   const catalogLinkClassName = buttonVariants({ size: 'sm' });
 
-  const handleRefresh = (): void => {
-    refreshJobs();
+  const handleRefresh = () => refreshJobs();
+  const handleCancelJob = (jobId: string) => cancelJob(jobId);
+  const handleDeleteJob = (jobId: string) => deleteJob(jobId);
+  const handleOpenPreview = (job: RenderJobDto) => setPreviewJob(job);
+  const handleClosePreview = () => setPreviewJob(null);
+  const handleOpenClearDialog = () => setIsClearDialogOpen(true);
+
+  const handleClearDialogChange = (open: boolean): void => {
+    if (!isClearingHistory) {
+      setIsClearDialogOpen(open);
+    }
   };
 
-  const handleCancelJob = (jobId: string): void => {
-    cancelJob(jobId);
-  };
+  const handleConfirmClearHistory = async (): Promise<void> => {
+    const isCleared = await clearHistory();
 
-  const handleOpenPreview = (job: RenderJobDto): void => {
-    setPreviewJob(job);
-  };
-
-  const handleClosePreview = (): void => {
-    setPreviewJob(null);
+    if (isCleared) {
+      setIsClearDialogOpen(false);
+    }
   };
 
   return (
@@ -94,7 +104,6 @@ const RendersDashboard = () => {
             )}
             Обновить
           </Button>
-
           <Link href="/" className={catalogLinkClassName}>
             <Layers className="mr-1.5 h-4 w-4" />
             Новый ролик
@@ -136,7 +145,9 @@ const RendersDashboard = () => {
               key={job.id}
               job={job}
               isCancelling={cancellingIds.includes(job.id)}
+              isDeleting={false}
               onCancel={handleCancelJob}
+              onDelete={handleDeleteJob}
               onPreview={handleOpenPreview}
             />
           ))}
@@ -145,22 +156,43 @@ const RendersDashboard = () => {
 
       {historyJobs.length > 0 && (
         <div className="space-y-3">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            История ({historyJobs.length})
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-medium text-muted-foreground">
+              История ({historyJobs.length})
+            </h2>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-destructive"
+              disabled={isClearingHistory}
+              onClick={handleOpenClearDialog}
+            >
+              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+              Очистить историю
+            </Button>
+          </div>
           {historyJobs.map((job) => (
             <RenderJobCard
               key={job.id}
               job={job}
               isCancelling={cancellingIds.includes(job.id)}
+              isDeleting={deletingIds.includes(job.id)}
               onCancel={handleCancelJob}
+              onDelete={handleDeleteJob}
               onPreview={handleOpenPreview}
             />
           ))}
         </div>
       )}
-
       <VideoPreviewDialog job={previewJob} onClose={handleClosePreview} />
+      <ClearHistoryDialog
+        isOpen={isClearDialogOpen}
+        historyCount={historyJobs.length}
+        isClearing={isClearingHistory}
+        onOpenChange={handleClearDialogChange}
+        onConfirm={handleConfirmClearHistory}
+      />
     </section>
   );
 };

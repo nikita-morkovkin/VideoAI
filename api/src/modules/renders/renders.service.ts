@@ -3,16 +3,18 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import type { RenderJob } from '@videoai/database';
 import type { RenderJobDto, RenderQueuePayload } from '@videoai/shared';
 import { RENDER_STATUS } from '@videoai/shared';
 import { templateRegistry } from '@videoai/templates';
-import type { RenderJob } from '@videoai/database';
 import { AppConfigService } from '../../core/config/app-config.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { StorageProvider } from '../storage/storage.provider';
 import { DEFAULT_RENDER_MS_PER_VIDEO_SECOND } from './constants';
+import { DELETABLE_RENDER_STATUSES } from './constants/deletable-render-statuses.constant';
 import type { CreateRenderDto } from './dto/create-render.dto';
 import { RenderEventsService } from './render-events.service';
 import { RenderQueueService } from './render-queue.service';
@@ -28,6 +30,8 @@ import {
 
 @Injectable()
 export class RendersService {
+  private readonly logger = new Logger(RendersService.name);
+
   public constructor(
     private readonly prismaService: PrismaService,
     private readonly appConfigService: AppConfigService,
@@ -224,6 +228,90 @@ export class RendersService {
       cancelledEstimate,
       this.resolveOutputUrl(updatedJob.outputStorageKey),
     );
+  }
+
+  public async remove(userId: string, jobId: string): Promise<void> {
+    const job = await this.prismaService.renderJob.findFirst({
+      where: {
+        id: jobId,
+        userId,
+      },
+    });
+
+    if (!job) {
+      throw new NotFoundException('Render job not found');
+    }
+
+    if (job.status === RENDER_STATUS.QUEUED || job.status === RENDER_STATUS.PROCESSING) {
+      throw new ConflictException('Cannot delete an active render job. Cancel it first.');
+    }
+
+    const deleteResult = await this.prismaService.renderJob.deleteMany({
+      where: {
+        id: job.id,
+        userId,
+        status: {
+          in: DELETABLE_RENDER_STATUSES,
+        },
+      },
+    });
+
+    if (deleteResult.count === 0) {
+      throw new ConflictException('Render job could not be deleted because its status changed');
+    }
+
+    if (job.outputStorageKey) {
+      await this.deleteStorageObjectSafe(job.outputStorageKey);
+    }
+  }
+
+  public async clearHistory(userId: string): Promise<{ deletedCount: number }> {
+    const historyJobs = await this.prismaService.renderJob.findMany({
+      where: {
+        userId,
+        status: {
+          in: DELETABLE_RENDER_STATUSES,
+        },
+      },
+      select: {
+        id: true,
+        outputStorageKey: true,
+      },
+    });
+
+    if (historyJobs.length === 0) {
+      return { deletedCount: 0 };
+    }
+
+    const jobIds = historyJobs.map((job) => job.id);
+
+    const deleteResult = await this.prismaService.renderJob.deleteMany({
+      where: {
+        userId,
+        id: { in: jobIds },
+        status: {
+          in: DELETABLE_RENDER_STATUSES,
+        },
+      },
+    });
+
+    const storageKeys = historyJobs
+      .map((job) => job.outputStorageKey)
+      .filter((key): key is string => Boolean(key));
+
+    await Promise.allSettled(storageKeys.map((key) => this.deleteStorageObjectSafe(key)));
+
+    return { deletedCount: deleteResult.count };
+  }
+
+  private async deleteStorageObjectSafe(storageKey: string): Promise<void> {
+    try {
+      await this.storageProvider.delete(storageKey);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
+      this.logger.warn(`Failed to delete S3 object "${storageKey}": ${errorMessage}`);
+    }
   }
 
   private async buildQueueMetricsSnapshot(): Promise<QueueMetricsSnapshot> {

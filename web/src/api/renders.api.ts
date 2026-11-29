@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/constants/api.constants';
+import type { ClearRenderHistoryResponse } from '@/types/renders.types';
 import type { CreateRenderRequestDto, RenderJobDto } from '@videoai/shared';
 import { axiosInstance } from './axios-instance';
 
@@ -23,6 +24,16 @@ export const rendersApi = {
 
   cancel: async (id: string): Promise<RenderJobDto> => {
     const { data } = await axiosInstance.post<RenderJobDto>(`/renders/${id}/cancel`);
+
+    return data;
+  },
+
+  remove: async (id: string): Promise<void> => {
+    await axiosInstance.delete(`/renders/${id}`);
+  },
+
+  clearHistory: async (): Promise<ClearRenderHistoryResponse> => {
+    const { data } = await axiosInstance.delete<ClearRenderHistoryResponse>('/renders/history');
 
     return data;
   },

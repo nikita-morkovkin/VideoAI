@@ -10,16 +10,25 @@ import { formatMsToSeconds } from '@/utils/format-duration.util';
 import { formatBytesToMb, formatDateTime } from '@/utils/format-render-meta.util';
 import { ACTIVE_RENDER_STATUSES, RENDER_STATUS, type RenderJobDto } from '@videoai/shared';
 import { templateRegistry } from '@videoai/templates';
-import { Clock, Download, FileVideo, Loader2, Play, Timer, XCircle } from 'lucide-react';
+import { Clock, Download, FileVideo, Loader2, Play, Timer, Trash2, XCircle } from 'lucide-react';
 
 type RenderJobCardProps = {
   job: RenderJobDto;
   isCancelling: boolean;
+  isDeleting: boolean;
   onCancel: (jobId: string) => void;
+  onDelete: (jobId: string) => void;
   onPreview: (job: RenderJobDto) => void;
 };
 
-const RenderJobCard = ({ job, isCancelling, onCancel, onPreview }: RenderJobCardProps) => {
+const RenderJobCard = ({
+  job,
+  isCancelling,
+  isDeleting,
+  onCancel,
+  onDelete,
+  onPreview,
+}: RenderJobCardProps) => {
   const statusMeta = RENDER_STATUS_META[job.status];
   const templateName = templateRegistry.getById(job.templateId)?.name ?? job.templateId;
   const isActive = ACTIVE_RENDER_STATUSES.includes(job.status);
@@ -35,6 +44,10 @@ const RenderJobCard = ({ job, isCancelling, onCancel, onPreview }: RenderJobCard
 
   const handleCancelClick = (): void => {
     onCancel(job.id);
+  };
+
+  const handleDeleteClick = (): void => {
+    onDelete(job.id);
   };
 
   const handlePreviewClick = (): void => {
@@ -55,7 +68,7 @@ const RenderJobCard = ({ job, isCancelling, onCancel, onPreview }: RenderJobCard
             </p>
           </div>
 
-          {isActive && (
+          {isActive ? (
             <Button
               type="button"
               variant="outline"
@@ -70,18 +83,41 @@ const RenderJobCard = ({ job, isCancelling, onCancel, onPreview }: RenderJobCard
               )}
               Отменить
             </Button>
-          )}
-
-          {isCompleted && job.outputUrl && (
+          ) : (
             <div className="flex items-center gap-2">
-              <Button type="button" variant="secondary" size="sm" onClick={handlePreviewClick}>
-                <Play className="mr-1.5 h-3.5 w-3.5" />
-                Смотреть
+              {isCompleted && job.outputUrl && (
+                <>
+                  <Button type="button" variant="secondary" size="sm" onClick={handlePreviewClick}>
+                    <Play className="mr-1.5 h-3.5 w-3.5" />
+                    Смотреть
+                  </Button>
+                  <a
+                    href={job.outputUrl}
+                    download={downloadFileName}
+                    className={downloadLinkClassName}
+                  >
+                    <Download className="mr-1.5 h-3.5 w-3.5" />
+                    Скачать MP4
+                  </a>
+                </>
+              )}
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="px-2 text-muted-foreground hover:text-destructive"
+                disabled={isDeleting}
+                aria-label="Удалить запись"
+                title="Удалить запись"
+                onClick={handleDeleteClick}
+              >
+                {isDeleting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Trash2 className="h-4 w-4" />
+                )}
               </Button>
-              <a href={job.outputUrl} download={downloadFileName} className={downloadLinkClassName}>
-                <Download className="mr-1.5 h-3.5 w-3.5" />
-                Скачать MP4
-              </a>
             </div>
           )}
         </div>

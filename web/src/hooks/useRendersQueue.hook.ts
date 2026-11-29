@@ -1,52 +1,19 @@
 'use client';
 
 import { apiClient } from '@/api/api-client';
-import { getApiErrorMessage } from '@/utils/api-error.util';
 import {
-  TERMINAL_RENDER_STATUSES,
-  type RenderJobDto,
-  type RenderProgressEvent,
-} from '@videoai/shared';
+  isRenderProgressEvent,
+  mergeRenderProgressEvent,
+  RENDER_PROGRESS_EVENT_NAME,
+} from '@/types/render-events.util';
+import type { UseRendersQueueResult } from '@/types/renders.types';
+import { getApiErrorMessage } from '@/utils/api-error.util';
+import { TERMINAL_RENDER_STATUSES, type RenderJobDto } from '@videoai/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from './useAuth.hook';
 
-const RENDER_PROGRESS_EVENT_NAME = 'render.progress';
-
-const isProgressEvent = (value: unknown): value is RenderProgressEvent => {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const candidate = value as Record<string, unknown>;
-
-  return typeof candidate.jobId === 'string' && typeof candidate.status === 'string';
-};
-
-const mergeProgressEvent = (job: RenderJobDto, event: RenderProgressEvent): RenderJobDto => ({
-  ...job,
-  status: event.status,
-  progress: event.progress,
-  queuePosition: event.queuePosition !== undefined ? event.queuePosition : job.queuePosition,
-  estimatedWaitMs:
-    event.estimatedWaitMs !== undefined ? event.estimatedWaitMs : job.estimatedWaitMs,
-  outputUrl: event.outputUrl !== undefined ? event.outputUrl : job.outputUrl,
-  errorCode: event.errorCode !== undefined ? event.errorCode : job.errorCode,
-  errorMessage: event.errorMessage !== undefined ? event.errorMessage : job.errorMessage,
-});
-
-type ReturnProps = {
-  jobs: RenderJobDto[];
-  isLoading: boolean;
-  isRefreshing: boolean;
-  isSseConnected: boolean;
-  error: string | null;
-  cancellingIds: string[];
-  refreshJobs: () => Promise<void>;
-  cancelJob: (jobId: string) => Promise<void>;
-};
-
-export const useRendersQueue = (): ReturnProps => {
+export const useRendersQueue = (): UseRendersQueueResult => {
   const { token } = useAuth();
   const [jobs, setJobs] = useState<RenderJobDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -54,6 +21,8 @@ export const useRendersQueue = (): ReturnProps => {
   const [isSseConnected, setIsSseConnected] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [cancellingIds, setCancellingIds] = useState<string[]>([]);
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
+  const [isClearingHistory, setIsClearingHistory] = useState<boolean>(false);
 
   const fetchJobs = useCallback(async (): Promise<void> => {
     try {
@@ -110,7 +79,7 @@ export const useRendersQueue = (): ReturnProps => {
       try {
         const parsed: unknown = JSON.parse(event.data);
 
-        if (!isProgressEvent(parsed)) {
+        if (!isRenderProgressEvent(parsed)) {
           return;
         }
 
@@ -124,13 +93,11 @@ export const useRendersQueue = (): ReturnProps => {
 
             jobFound = true;
 
-            return mergeProgressEvent(job, parsed);
+            return mergeRenderProgressEvent(job, parsed);
           }),
         );
 
-        const isTerminal = TERMINAL_RENDER_STATUSES.includes(parsed.status);
-
-        if (!jobFound || isTerminal) {
+        if (!jobFound || TERMINAL_RENDER_STATUSES.includes(parsed.status)) {
           fetchJobs();
         }
       } catch {
@@ -177,6 +144,39 @@ export const useRendersQueue = (): ReturnProps => {
     [fetchJobs],
   );
 
+  const deleteJob = useCallback(async (jobId: string): Promise<void> => {
+    setDeletingIds((prev) => [...prev, jobId]);
+
+    try {
+      await apiClient.renders.remove(jobId);
+      setJobs((prev) => prev.filter((job) => job.id !== jobId));
+      toast.success('Запись удалена');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Не удалось удалить запись.'));
+    } finally {
+      setDeletingIds((prev) => prev.filter((id) => id !== jobId));
+    }
+  }, []);
+
+  const clearHistory = useCallback(async (): Promise<boolean> => {
+    setIsClearingHistory(true);
+
+    try {
+      const result = await apiClient.renders.clearHistory();
+
+      setJobs((prev) => prev.filter((job) => !TERMINAL_RENDER_STATUSES.includes(job.status)));
+      toast.success(`История очищена (удалено записей: ${result.deletedCount})`);
+
+      return true;
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Не удалось очистить историю.'));
+
+      return false;
+    } finally {
+      setIsClearingHistory(false);
+    }
+  }, []);
+
   return {
     jobs,
     isLoading,
@@ -184,7 +184,11 @@ export const useRendersQueue = (): ReturnProps => {
     isSseConnected,
     error,
     cancellingIds,
+    deletingIds,
+    isClearingHistory,
     refreshJobs,
     cancelJob,
+    deleteJob,
+    clearHistory,
   };
 };
