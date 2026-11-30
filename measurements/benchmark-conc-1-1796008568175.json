@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-11-30T03:14:56.335Z",
+  "mode": "concurrency",
+  "hostInfo": {
+    "cpus": 12,
+    "ramGb": 7.62,
+    "os": "Docker Desktop"
+  },
+  "workerConcurrency": 1,
+  "results": {
+    "jobsRequested": 6,
+    "completed": 6,
+    "failed": 0,
+    "durationSeconds": 15,
+    "totalWallSec": 71.83,
+    "avgRenderSec": 9.52,
+    "throughputPerMin": 5.01,
+    "samplesCount": 142,
+    "avgCpuPct": 450.1,
+    "peakCpuPct": 624.3,
+    "avgRamMiB": 2072,
+    "peakRamMiB": 2676.7
+  }
+}

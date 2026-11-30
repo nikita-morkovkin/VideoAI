@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-11-30T03:13:25.381Z",
+  "mode": "durations",
+  "hostInfo": {
+    "cpus": 12,
+    "ramGb": 7.62,
+    "os": "Docker Desktop"
+  },
+  "workerConcurrency": 2,
+  "results": [
+    {
+      "durationSeconds": 15,
+      "actualDurationSec": 15,
+      "renderTimeSec": 9.66,
+      "wallTimeSec": 10.28,
+      "sizeMb": 0.68,
+      "samplesCount": 20,
+      "avgCpuPct": 441.9,
+      "peakCpuPct": 584.4,
+      "avgRamMiB": 1291.8,
+      "peakRamMiB": 1674.2
+    },
+    {
+      "durationSeconds": 30,
+      "actualDurationSec": 30,
+      "renderTimeSec": 16.9,
+      "wallTimeSec": 17.39,
+      "sizeMb": 0.87,
+      "samplesCount": 34,
+      "avgCpuPct": 499.6,
+      "peakCpuPct": 617.2,
+      "avgRamMiB": 1562.4,
+      "peakRamMiB": 1734.7
+    },
+    {
+      "durationSeconds": 60,
+      "actualDurationSec": 60,
+      "renderTimeSec": 30.69,
+      "wallTimeSec": 31.64,
+      "sizeMb": 1.35,
+      "samplesCount": 63,
+      "avgCpuPct": 496.2,
+      "peakCpuPct": 596.9,
+      "avgRamMiB": 1604.6,
+      "peakRamMiB": 1765.4
+    }
+  ]
+}
